@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\HandleInertiaRequests::class,
             SetLocale::class,
             HandleOAuthPrompt::class,
+            \App\Http\Middleware\LogoutInactiveUser::class,
         ]);
 
         $middleware->alias([

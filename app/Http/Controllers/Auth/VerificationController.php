@@ -34,7 +34,13 @@ class VerificationController extends Controller
             return redirect()->route('account.show');
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        try {
+            $request->user()->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'Email verifikasi gagal dikirim. Coba lagi nanti.');
+        }
 
         return back()->with('status', __('auth.verification_link_sent'));
     }

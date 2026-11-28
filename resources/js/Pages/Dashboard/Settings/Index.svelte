@@ -145,7 +145,7 @@
                                     id="resend-key"
                                     type="password"
                                     bind:value={$mailForm.resend_api_key}
-                                    placeholder="re_xxxxxxxxxxxx"
+                                    placeholder={settings.resend_api_key_set ? 'Saved. Leave blank to keep unchanged' : 're_xxxxxxxxxxxx'}
                                     class="input input-bordered w-full rounded-xl bg-base-100 font-mono text-sm"
                                 />
                                 {#if $mailForm.errors.resend_api_key}
@@ -209,6 +209,10 @@
                 <div class="card-body p-6 sm:p-8">
                     <h3 class="text-base font-semibold text-base-content mb-1">Test Mail Delivery</h3>
                     <p class="text-xs text-base-content/50 mb-4">Send an immediate test message to verify your mailing setup.</p>
+
+                    {#if $testEmailForm.errors.test_email}
+                        <p class="text-xs text-error mb-3">{$testEmailForm.errors.test_email}</p>
+                    {/if}
 
                     <form on:submit|preventDefault={sendTest} class="flex flex-col sm:flex-row items-center gap-3">
                         <input

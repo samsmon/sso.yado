@@ -38,6 +38,7 @@ class ResetPasswordController extends Controller
             function ($user, string $password): void {
                 $user->forceFill(['password' => $password])->setRememberToken(Str::random(60));
                 $user->save();
+                app(\App\Actions\Auth\EndUserSessionsAction::class)->execute($user);
                 event(new PasswordReset($user));
             }
         );

@@ -19,6 +19,14 @@ class SettingsService
 
         $values = [];
         foreach ($keys as $key) {
+            if (in_array($key, self::SECRET_KEYS, true)) {
+                // Secrets never leave the server; the UI only learns whether one is saved.
+                $values[$key] = '';
+                $values[$key.'_set'] = Setting::get($key) !== null;
+
+                continue;
+            }
+
             $values[$key] = $this->get($key);
         }
 
@@ -113,6 +121,11 @@ class SettingsService
 
     private function setSecret(string $key, ?string $value): void
     {
-        Setting::set($key, $value ? Crypt::encryptString($value) : null);
+        // A blank field means "keep what is saved".
+        if (blank($value)) {
+            return;
+        }
+
+        Setting::set($key, Crypt::encryptString($value));
     }
 }

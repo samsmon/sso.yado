@@ -2,6 +2,7 @@
 
 namespace App\Services\Dashboard;
 
+use App\Actions\Auth\EndUserSessionsAction;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\AuditLogService;
@@ -10,7 +11,10 @@ use Illuminate\Validation\ValidationException;
 
 class UserManagementService
 {
-    public function __construct(private readonly AuditLogService $auditLog) {}
+    public function __construct(
+        private readonly AuditLogService $auditLog,
+        private readonly EndUserSessionsAction $endSessions,
+    ) {}
 
     public function list(): LengthAwarePaginator
     {
@@ -26,6 +30,10 @@ class UserManagementService
         }
 
         $user->update(['is_active' => ! $user->is_active]);
+
+        if (! $user->is_active) {
+            $this->endSessions->execute($user);
+        }
 
         $this->auditLog->record(
             $user->is_active ? 'dashboard.user_activated' : 'dashboard.user_deactivated',
@@ -67,6 +75,7 @@ class UserManagementService
     public function changeUserPassword(User $user, string $newPassword): void
     {
         $user->update(['password' => bcrypt($newPassword)]);
+        $this->endSessions->execute($user);
 
         $this->auditLog->record('dashboard.user_password_changed', "Password user \"{$user->email}\" diubah oleh superadmin", $user);
     }

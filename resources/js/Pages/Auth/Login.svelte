@@ -27,10 +27,20 @@
         });
     });
 
+    // Stays true after a successful login: the OAuth redirect chain takes a while
+    // and the old page must not look idle (or still show the previous error).
+    let submitting = false;
+
     function submit() {
-        $form.post('/login');
+        submitting = true;
+        $form.clearErrors();
+        $form.post('/login', {
+            onError: () => (submitting = false),
+        });
     }
 </script>
+
+<svelte:window on:pageshow={() => (submitting = false)} />
 
 <svelte:head>
     <title>Login - SSO Yado</title>
@@ -70,8 +80,8 @@
             <Link href="/forgot-password" class="text-sm font-medium hover:underline text-base-content/70 hover:text-base-content transition-colors">Forgot Password?</Link>
         </div>
 
-        <button type="submit" class="btn btn-neutral w-full mt-6 shadow-lg shadow-neutral/20" disabled={$form.processing}>
-            {#if $form.processing}
+        <button type="submit" class="btn btn-neutral w-full mt-6 shadow-lg shadow-neutral/20" disabled={submitting}>
+            {#if submitting}
                 <span class="loading loading-spinner loading-sm"></span>
             {:else}
                 Sign In

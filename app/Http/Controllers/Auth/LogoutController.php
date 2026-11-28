@@ -19,6 +19,9 @@ class LogoutController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        // GET stays for client apps (same-site redirect), but other sites cannot force it.
+        abort_if($request->isMethod('get') && $request->header('Sec-Fetch-Site') === 'cross-site', 403);
+
         /** @var User $user */
         $user = Auth::user();
 
@@ -49,17 +52,16 @@ class LogoutController extends Controller
             return false;
         }
 
-        // Hanya allow HTTPS atau localhost
+        $host = $parsed['host'];
         $scheme = $parsed['scheme'] ?? '';
-        if (!in_array($scheme, ['https', 'http'], true)) {
-            return false;
+
+        // Localhost hanya untuk development
+        if (! app()->isProduction() && in_array($host, ['localhost', '127.0.0.1'], true)) {
+            return in_array($scheme, ['https', 'http'], true);
         }
 
-        $host = $parsed['host'];
-
-        // Localhost selalu diizinkan (development)
-        if (in_array($host, ['localhost', '127.0.0.1'], true)) {
-            return true;
+        if ($scheme !== 'https') {
+            return false;
         }
 
         // Cek apakah host terdaftar di salah satu OAuth client redirect_uris

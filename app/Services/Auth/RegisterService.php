@@ -21,7 +21,9 @@ class RegisterService
             'is_active' => true,
         ]);
 
-        $user->sendEmailVerificationNotification();
+        // The account already exists here; a mail outage must not turn this into a 500.
+        // The user can ask for the link again from the verification page.
+        rescue(fn () => $user->sendEmailVerificationNotification());
 
         return $user;
     }

@@ -25,7 +25,8 @@ class ForgotPasswordController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        Password::sendResetLink($request->only('email'));
+        // Same response either way, so a mail failure cannot reveal which emails exist.
+        rescue(fn () => Password::sendResetLink($request->only('email')));
         $this->auditLog->record('auth.password_reset_requested', "Reset password diminta untuk \"{$request->input('email')}\"");
 
         return back()->with('status', __('passwords.sent'));
